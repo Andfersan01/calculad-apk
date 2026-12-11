@@ -1,0 +1,6 @@
+{
+  "appId": "com.andfersan.calculad",
+  "appName": "Calculad",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
