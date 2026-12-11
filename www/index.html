@@ -1,1 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Calculad</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      padding: 16px 16px 80px;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+    input {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a;
+      color: var(--text); font-size: 1rem; margin-bottom: 12px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .result-box {
+      background: #0f172a; border-left: 4px solid var(--accent);
+      padding: 12px; border-radius: 8px; margin-top: 6px;
+    }
+    .result-box.negative { border-left-color: var(--danger); }
+    .result-line {
+      display: flex; justify-content: space-between;
+      margin: 6px 0; font-size: 0.95rem;
+    }
+    .big-value { font-size: 1.35rem; font-weight: bold; color: var(--accent); }
+    .negative .big-value { color: var(--danger); }
+    button {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: var(--accent); color: #052e16; font-weight: bold;
+      font-size: 0.95rem; cursor: pointer;
+    }
+    .expense-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .expense-item:last-child { border-bottom: none; }
+    .btn-del {
+      width: auto; background: transparent; color: var(--danger);
+      padding: 4px 8px; font-size: 0.85rem;
+    }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+    nav button {
+      background: transparent; color: var(--muted);
+      border-radius: 0; padding: 14px;
+    }
+    nav button.active {
+      color: var(--accent); border-top: 3px solid var(--accent);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
 
+  <header>
+    <h1>Calculad</h1>
+    <span style="font-size: 0.8rem; color: var(--muted);">Finanças & Lucro</span>
+  </header>
+
+  <!-- TELA 1: LUCRO DE PRODUTOS -->
+  <section id="tab-produto">
+    <div class="card">
+      <label>Nome do Produto</label>
+      <input type="text" id="prod-nome" value="Cerveja (Garrafa)" placeholder="Ex: Cerveja" />
+
+      <div class="row">
+        <div>
+          <label>Custo da Caixa/Fardo (R$)</label>
+          <input type="number" id="prod-custo-caixa" value="10.00" step="0.01" oninput="calcProduto()" />
+        </div>
+        <div>
+          <label>Qtd. de Unidades</label>
+          <input type="number" id="prod-qtd" value="10" min="1" oninput="calcProduto()" />
+        </div>
+      </div>
+
+      <label>Preço de Venda por Unidade (R$)</label>
+      <input type="number" id="prod-venda" value="3.50" step="0.01" oninput="calcProduto()" />
+
+      <div class="result-box" id="prod-res-box">
+        <div class="result-line">
+          <span>Custo por unidade:</span>
+          <strong id="res-custo-unit">R$ 1,00</strong>
+        </div>
+        <div class="result-line">
+          <span>Lucro por unidade:</span>
+          <strong id="res-lucro-unit">R$ 2,50</strong>
+        </div>
+        <div class="result-line">
+          <span>Margem de lucro:</span>
+          <strong id="res-margem">71,4%</strong>
+        </div>
+        <hr style="border-color: var(--border); opacity: 0.4;">
+        <div class="result-line" style="align-items: center;">
+          <span>Lucro Total da Caixa:</span>
+          <span class="big-value" id="res-lucro-total">R$ 25,00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 2: CONTAS DE CASA -->
+  <section id="tab-casa" class="hidden">
+    <div class="card">
+      <label>Sua Renda Mensal (R$)</label>
+      <input type="number" id="casa-renda" value="5000.00" step="0.01" oninput="calcCasa()" />
+
+      <div class="row">
+        <div>
+          <label>Nova Conta</label>
+          <input type="text" id="nova-conta-nome" placeholder="Ex: Academia" />
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input type="number" id="nova-conta-valor" placeholder="0,00" step="0.01" />
+        </div>
+      </div>
+      <button onclick="addConta()">+ Adicionar Despesa</button>
+    </div>
+
+    <div class="card">
+      <div id="lista-contas"></div>
+    </div>
+
+    <div class="card">
+      <div class="result-box" id="casa-res-box">
+        <div class="result-line">
+          <span>Total de Despesas:</span>
+          <strong id="res-total-despesas">R$ 2.060,00</strong>
+        </div>
+        <div class="result-line" style="align-items: center;">
+          <span>Quanto Sobra:</span>
+          <span class="big-value" id="res-sobra">R$ 2.940,00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav>
+    <button id="btn-tab-produto" class="active" onclick="switchTab('produto')">Lucro Produto</button>
+    <button id="btn-tab-casa" onclick="switchTab('casa')">Contas de Casa</button>
+  </nav>
+
+  <script>
+    const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    let contas = JSON.parse(localStorage.getItem('calculad_contas')) || [
+      { nome: 'Aluguel', valor: 800 },
+      { nome: 'Gás', valor: 100 },
+      { nome: 'Luz', valor: 200 },
+      { nome: 'Água', valor: 300 },
+      { nome: 'Alimentação', valor: 360 },
+      { nome: 'Internet', valor: 200 },
+      { nome: 'Streaming', valor: 100 }
+    ];
+
+    function switchTab(tab) {
+      document.getElementById('tab-produto').classList.toggle('hidden', tab !== 'produto');
+      document.getElementById('tab-casa').classList.toggle('hidden', tab !== 'casa');
+      document.getElementById('btn-tab-produto').classList.toggle('active', tab === 'produto');
+      document.getElementById('btn-tab-casa').classList.toggle('active', tab === 'casa');
+    }
+
+    function calcProduto() {
+      const custoCaixa = parseFloat(document.getElementById('prod-custo-caixa').value) || 0;
+      const qtd = parseFloat(document.getElementById('prod-qtd').value) || 1;
+      const venda = parseFloat(document.getElementById('prod-venda').value) || 0;
+
+      const custoUnit = custoCaixa / qtd;
+      const lucroUnit = venda - custoUnit;
+      const lucroTotal = lucroUnit * qtd;
+      const margem = venda > 0 ? (lucroUnit / venda) * 100 : 0;
+
+      document.getElementById('res-custo-unit').textContent = fmt(custoUnit);
+      document.getElementById('res-lucro-unit').textContent = fmt(lucroUnit);
+      document.getElementById('res-margem').textContent = margem.toFixed(1) + '%';
+      document.getElementById('res-lucro-total').textContent = fmt(lucroTotal);
+
+      document.getElementById('prod-res-box').classList.toggle('negative', lucroTotal < 0);
+    }
+
+    function renderContas() {
+      const lista = document.getElementById('lista-contas');
+      lista.innerHTML = '';
+      contas.forEach((c, idx) => {
+        lista.innerHTML += `
+          <div class="expense-item">
+            <span>${c.nome}</span>
+            <div>
+              <strong>${fmt(c.valor)}</strong>
+              <button class="btn-del" onclick="delConta(${idx})">✕</button>
+            </div>
+          </div>`;
+      });
+      localStorage.setItem('calculad_contas', JSON.stringify(contas));
+      calcCasa();
+    }
+
+    function addConta() {
+      const nome = document.getElementById('nova-conta-nome').value.trim();
+      const valor = parseFloat(document.getElementById('nova-conta-valor').value);
+      if (!nome || isNaN(valor)) return;
+      contas.push({ nome, valor });
+      document.getElementById('nova-conta-nome').value = '';
+      document.getElementById('nova-conta-valor').value = '';
+      renderContas();
+    }
+
+    function delConta(idx) {
+      contas.splice(idx, 1);
+      renderContas();
+    }
+
+    function calcCasa() {
+      const renda = parseFloat(document.getElementById('casa-renda').value) || 0;
+      const total = contas.reduce((acc, c) => acc + c.valor, 0);
+      const sobra = renda - total;
+
+      document.getElementById('res-total-despesas').textContent = fmt(total);
+      document.getElementById('res-sobra').textContent = fmt(sobra);
+      document.getElementById('casa-res-box').classList.toggle('negative', sobra < 0);
+    }
+
+    calcProduto();
+    renderContas();
+  </script>
+</body>
+</html>
