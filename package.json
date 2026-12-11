@@ -1,0 +1,14 @@
+{
+  "name": "calculad",
+  "version": "1.0.0",
+  "description": "App de cálculo de lucro de produtos e finanças domésticas",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Build concluído'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0",
+    "@capacitor/core": "^6.1.0"
+  }
+}
